@@ -1,0 +1,477 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Evaluación Triángulos Rectángulos</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Concepto: hoja de examen de topografía. Papel azul grisáceo, tinta azul petróleo para lo correcto y el triángulo,
+   naranja quemado solo para la incógnita, el tiempo que se acaba y lo que falta responder. */
+:root{
+  --bg:#eef3f6; --card:#ffffff; --fg:#13242e; --muted:#51636e; --line:#cfdbe2;
+  --acc:#0a6f6a; --acc-soft:#d9efed; --on-acc:#ffffff; --unk:#c2410c; --unk-soft:#fbe6da;
+  --ok:#0a6f6a; --bad:#b3261e; --bad-soft:#f9e1de;
+  --f-head:'Space Grotesk',system-ui,sans-serif; --f-body:'IBM Plex Sans',system-ui,sans-serif; --f-mono:'IBM Plex Mono',ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1a20; --card:#15262e; --fg:#e4edf1; --muted:#9fb2bc; --line:#2a3f4a;
+  --acc:#46c7bd; --acc-soft:#173a3a; --on-acc:#08201f; --unk:#ff9a63; --unk-soft:#3a2418;
+  --ok:#46c7bd; --bad:#ff8a80; --bad-soft:#3d1f1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1a20; --card:#15262e; --fg:#e4edf1; --muted:#9fb2bc; --line:#2a3f4a;
+  --acc:#46c7bd; --acc-soft:#173a3a; --on-acc:#08201f; --unk:#ff9a63; --unk-soft:#3a2418;
+  --ok:#46c7bd; --bad:#ff8a80; --bad-soft:#3d1f1c; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 56px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-head);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:clamp(28px,6vw,42px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(20px,4vw,26px);font-weight:700}
+p{margin:0}
+.eyebrow{font:500 12px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.lead{color:var(--muted);max-width:60ch;margin-top:12px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn{font:600 15px var(--f-body);padding:11px 20px;border-radius:8px;border:1px solid var(--acc);background:var(--acc);color:var(--on-acc)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn.warn{background:var(--unk);border-color:var(--unk);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+@media(prefers-reduced-motion:no-preference){.btn{transition:opacity .15s}.btn:hover{opacity:.9}.bar i{transition:width .25s}}
+
+/* Inicio */
+.start{padding-top:32px;display:grid;gap:24px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.facts li{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.facts b{display:block;font:700 26px var(--f-head);color:var(--acc);font-variant-numeric:tabular-nums}
+.facts span{font-size:13px;color:var(--muted)}
+.rules{margin:0;padding-left:20px;display:grid;gap:6px;max-width:62ch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
+.field{display:grid;gap:5px}
+.field label{font-weight:600;font-size:14px}
+.field select,.field input{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0;width:100%}
+.err{color:var(--bad);font-size:14px;font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* Examen */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px 8px;display:grid;gap:8px}
+.bar .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar .count{font:500 14px var(--f-mono);color:var(--muted)}
+.timer{font:700 22px var(--f-mono);font-variant-numeric:tabular-nums;border:2px solid var(--acc);border-radius:999px;padding:2px 14px;background:var(--card)}
+.timer.low{border-color:var(--unk);color:var(--unk);background:var(--unk-soft)}
+.bar .track{height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.qcard{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:14px}
+legend{padding:0;font:600 18px/1.4 var(--f-head);text-wrap:pretty}
+legend .n{display:inline-block;font:700 13px var(--f-mono);color:var(--acc);border:1px solid var(--acc);border-radius:6px;padding:1px 8px;margin-right:8px;vertical-align:2px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;min-width:0}
+.opt:hover{border-color:var(--acc)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt .ltr{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--muted);display:grid;place-items:center;font:600 14px var(--f-mono);color:var(--muted)}
+.opt:has(input:checked){border-color:var(--acc);background:var(--acc-soft)}
+.opt:has(input:checked) .ltr{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.opt:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.opt span.t{min-width:0;overflow-wrap:anywhere}
+svg.fig{width:100%;max-width:340px;height:auto;display:block;margin:0 auto;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.fig .hyp{stroke:var(--acc);stroke-width:3;fill:none;stroke-linecap:round}
+.fig .leg{stroke:var(--fg);stroke-width:1.6;fill:none;opacity:.75}
+.fig .ra{stroke:var(--fg);stroke-width:1.2;fill:none;opacity:.7}
+.fig .arc{stroke:var(--acc);stroke-width:1.6;fill:none}
+.fig text{font:500 13px var(--f-mono);fill:var(--fg)}
+.fig text.unk{fill:var(--unk);font-weight:500}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.map{margin-top:18px;display:grid;gap:8px}
+.map h3{font:600 14px var(--f-body);color:var(--muted)}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px}
+.cell{height:40px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);font:500 14px var(--f-mono);font-variant-numeric:tabular-nums;position:relative}
+.cell.done{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.cell.cur{outline:3px solid var(--fg);outline-offset:1px}
+.cell.todo::after{content:"";position:absolute;right:4px;top:4px;width:6px;height:6px;border-radius:50%;background:var(--unk)}
+.legendm{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.finish{margin-top:18px;display:grid;gap:12px}
+.confirm{background:var(--unk-soft);border:1.5px solid var(--unk);border-radius:12px;padding:16px;display:grid;gap:12px}
+.status{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.attempts{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:12px 14px;font-weight:500}
+.attempts b{font-family:var(--f-mono);color:var(--acc)}
+.pill{font:600 13px var(--f-mono);border:1.5px solid var(--acc);color:var(--acc);border-radius:99px;padding:1px 10px;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+table.hist{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+table.hist th,table.hist td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.hist th{font:600 12px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+table.hist tr.now td{background:var(--acc-soft);font-weight:600}
+/* Resultado */
+.result{padding-top:32px;display:grid;gap:22px}
+.score{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+.score .big{font:700 clamp(48px,14vw,76px)/1 var(--f-head);color:var(--acc);font-variant-numeric:tabular-nums}
+.score .big small{font-size:.4em;color:var(--muted);font-weight:500}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font:400 14px var(--f-mono);color:var(--muted)}
+.band{font-weight:600}
+.timeup{background:var(--unk-soft);border:1.5px solid var(--unk);border-radius:10px;padding:10px 14px;font-weight:600}
+.copy textarea{width:100%;font:13px var(--f-mono);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-height:76px}
+.review{display:grid;gap:14px}
+.rq{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:10px}
+.rq h3{font:600 16px/1.4 var(--f-head)}
+.rq h3 .n{font:700 13px var(--f-mono);color:var(--muted);margin-right:8px}
+.ro{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.ro .tag{flex:none;font:600 12px var(--f-mono);padding:2px 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.ro.ok{border-color:var(--ok);background:var(--acc-soft)}
+.ro.ok .tag{color:var(--ok)}
+.ro.bad{border-color:var(--bad);background:var(--bad-soft)}
+.ro.bad .tag{color:var(--bad)}
+.ro .t{min-width:0;overflow-wrap:anywhere}
+.why{font-size:14px;color:var(--muted);border-left:3px solid var(--acc);padding-left:10px}
+.badge{font:700 12px var(--f-mono);padding:2px 8px;border-radius:99px}
+.badge.ok{background:var(--acc);color:var(--on-acc)}
+.badge.bad{background:var(--bad);color:#fff}
+.badge.skip{background:var(--unk);color:#fff}
+</style>
+
+<div class="wrap">
+
+<section id="s-start" class="start" aria-labelledby="t-start">
+  <header>
+    <p class="eyebrow">Matemática · Primero Soporte Informático</p>
+    <h1 id="t-start">Triángulos rectángulos en la vida real</h1>
+    <p class="lead">Evaluación en línea con situaciones reales: rampas, tirolesas, el TelefériQo, escaleras y aerogeneradores. Lee con calma y elige una de las tres opciones.</p>
+  </header>
+  <ul class="facts" aria-label="Datos de la evaluación">
+    <li><b>10</b><span>preguntas por intento</span></li>
+    <li><b>3</b><span>opciones por pregunta</span></li>
+    <li><b>10:00</b><span>minutos de tiempo</span></li>
+    <li><b>10</b><span>puntos (1 por pregunta)</span></li>
+  </ul>
+  <ul class="rules">
+    <li>El reloj empieza cuando presionas <strong>Comenzar</strong> y no se detiene.</li>
+    <li>Las 10 preguntas se sortean al azar de un banco de 20, y las opciones también cambian de orden. Cada intento puede traer preguntas distintas.</li>
+    <li>Puedes cambiar una respuesta y volver a otras preguntas antes de entregar.</li>
+    <li>Cuando se acaba el tiempo, la evaluación se entrega sola con lo que hayas respondido.</li>
+    <li>Usa una calculadora científica en modo grados (DEG).</li>
+  </ul>
+  <p class="attempts" id="att-info" role="status"></p>
+  <form class="panel" id="f-start" novalidate>
+    <div class="field">
+      <label for="nombre">Nombres y apellidos</label>
+      <input id="nombre" name="nombre" type="text" autocomplete="name" maxlength="80" placeholder="Ej.: Ana Paredes">
+    </div>
+    <div class="field">
+      <label for="curso">Curso y paralelo</label>
+      <select id="curso" name="curso">
+        <option value="">Selecciona tu paralelo</option>
+        <option value="Primero Soporte Informático «A»">Primero Soporte Informático «A»</option>
+        <option value="Primero Soporte Informático «B»">Primero Soporte Informático «B»</option>
+      </select>
+    </div>
+    <p class="err" id="e-nombre" role="alert" hidden>Escribe tus nombres y apellidos para comenzar.</p>
+    <p class="err" id="e-curso" role="alert" hidden>Selecciona tu paralelo (A o B) para comenzar.</p>
+    <div class="row"><button class="btn" type="submit" id="b-start">Comenzar evaluación</button><span class="lead" style="margin:0;font-size:14px">Tienes 10 minutos desde este momento.</span></div>
+  </form>
+</section>
+
+<section id="s-exam" hidden aria-label="Evaluación">
+  <div class="bar">
+    <div class="top">
+      <span class="count" id="count">Pregunta 1 de 10</span>
+      <span class="timer" id="timer" role="timer" aria-label="Tiempo restante">10:00</span>
+    </div>
+    <div class="track" aria-hidden="true"><i id="prog"></i></div>
+  </div>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div class="qcard" id="qcard"></div>
+  <div class="nav" style="margin-top:14px">
+    <button class="btn ghost" type="button" id="b-prev">← Anterior</button>
+    <button class="btn" type="button" id="b-next">Siguiente →</button>
+  </div>
+  <div class="map">
+    <h3>Ir a una pregunta</h3>
+    <div class="cells" id="cells"></div>
+    <div class="legendm"><span>● con punto naranja: sin responder</span><span>relleno: respondida</span></div>
+  </div>
+  <div class="finish">
+    <button class="btn warn" type="button" id="b-finish">Entregar evaluación</button>
+    <div class="confirm" id="confirm" hidden>
+      <p id="confirm-text"></p>
+      <div class="row"><button class="btn warn" type="button" id="b-yes">Sí, entregar ahora</button><button class="btn ghost" type="button" id="b-no">Seguir respondiendo</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="s-result" class="result" hidden aria-labelledby="t-result">
+  <header>
+    <p class="eyebrow" id="r-eyebrow">Resultado</p>
+    <h2 id="t-result">Evaluación entregada</h2>
+    <p class="lead" id="who"></p>
+  </header>
+  <p class="timeup" id="timeup" hidden>Se acabó el tiempo. La evaluación se entregó con las respuestas que tenías marcadas.</p>
+  <div class="score">
+    <div class="big" id="big"></div>
+    <p class="band" id="band"></p>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="panel copy">
+    <p>Copia el resultado y envíaselo a tu docente.</p>
+    <div class="row"><button class="btn" type="button" id="b-copy">Copiar resultado</button><span id="copied" class="lead" style="margin:0;font-size:14px" role="status"></span></div>
+    <textarea id="copytext" readonly hidden aria-label="Resultado para copiar"></textarea>
+  </div>
+  <div class="panel">
+    <h3>Tus intentos</h3>
+    <div class="tablewrap"><table class="hist" id="hist"></table></div>
+    <p class="lead" style="margin:0;font-size:13px">Los intentos se guardan solo en este navegador.</p>
+  </div>
+  <div>
+    <h2 style="margin-bottom:12px">Revisión de respuestas</h2>
+    <div class="review" id="review"></div>
+  </div>
+  <div class="row"><button class="btn" type="button" id="b-again">Volver a intentar</button></div>
+</section>
+
+</div>
+
+<script>
+/* Banco de preguntas. La primera opción de cada una es la correcta; el orden se mezcla en cada intento. */
+var QUESTIONS = [
+ { q:'En un triángulo rectángulo, ¿qué es la hipotenusa?',
+   o:['El lado opuesto al ángulo recto, que es el más largo','Cualquiera de los lados que forman el ángulo recto','El lado más corto del triángulo'],
+   e:'Los lados que forman el ángulo recto se llaman catetos. La hipotenusa es el lado opuesto a ese ángulo y siempre es el más largo.',
+   fig:{v:'cateto',h:'cateto',c:'hipotenusa'} },
+ { q:'Un triángulo rectángulo tiene catetos de 6 cm y 8 cm. ¿Cuánto mide la hipotenusa?',
+   o:['10 cm','14 cm','7 cm'],
+   e:'Pitágoras: c = √(6² + 8²) = √100 = 10 cm. Sumar los catetos (14 cm) es un error frecuente.',
+   fig:{v:'6 cm',h:'8 cm',c:'c = ?',cu:true} },
+ { q:'Una escalera de 5 m se apoya en una pared con el pie a 3 m de ella. ¿A qué altura toca la pared?',
+   o:['4 m','8 m','2 m'],
+   e:'La escalera es la hipotenusa: h = √(5² − 3²) = √16 = 4 m.',
+   fig:{v:'h = ?',h:'3 m',c:'5 m',vu:true} },
+ { q:'En un triángulo rectángulo, ¿qué expresa sen θ?',
+   o:['Cateto opuesto ÷ hipotenusa','Cateto adyacente ÷ hipotenusa','Cateto opuesto ÷ cateto adyacente'],
+   e:'sen θ = opuesto ÷ hipotenusa. El coseno usa el cateto adyacente y la tangente divide opuesto entre adyacente.' },
+ { q:'¿Cuánto vale tan 45°?',
+   o:['1','0,71','0,5'],
+   e:'A 45° los dos catetos son iguales, así que tan 45° = opuesto ÷ adyacente = 1.' },
+ { q:'Una rampa salva un desnivel de 0,6 m con una proyección horizontal de 7,2 m. ¿Cuál es su pendiente?',
+   o:['8,3 %','12 %','0,12 %'],
+   e:'Pendiente = h ÷ d × 100 = 0,6 ÷ 7,2 × 100 ≈ 8,3 %. Dividir al revés (7,2 ÷ 0,6) da 12, que no es la pendiente.' },
+ { q:'Un cable de tirolesa de 200 m forma 10° con la horizontal. ¿Qué desnivel salva?',
+   o:['34,73 m','196,96 m','1 151,75 m'],
+   e:'El desnivel es el cateto opuesto: h = 200 · sen 10° ≈ 34,73 m. Con el coseno se obtiene la distancia horizontal.' },
+ { q:'Desde 50 m de la base de una torre se ve su cima con un ángulo de elevación de 30° (ojos a nivel del suelo). ¿Qué altura tiene la torre?',
+   o:['28,9 m','43,3 m','25,0 m'],
+   e:'Se conoce el cateto adyacente (50 m) y se busca el opuesto: h = 50 · tan 30° ≈ 28,9 m.' },
+ { q:'Un poste de 4 m proyecta una sombra de 6 m. ¿Qué ángulo forman los rayos del sol con el suelo?',
+   o:['33,7°','56,3°','41,8°'],
+   e:'tan θ = 4 ÷ 6 ≈ 0,667, entonces θ ≈ 33,7°. Los catetos son la altura y la sombra, por eso se usa la tangente.',
+   fig:{v:'4 m',h:'6 m',c:'',ang:'θ = ?'} },
+ { q:'El TelefériQo de Quito gana 828 m de altitud con 2 237 m de cable. ¿Qué inclinación media tiene el cable?',
+   o:['21,7°','20,3°','68,3°'],
+   e:'El cable es la hipotenusa: sen θ = 828 ÷ 2 237 ≈ 0,370, entonces θ ≈ 21,7°. Con la tangente (20,3°) se tomaría el cable como cateto.' },
+ { q:'Una rampa tiene una pendiente de 8 %. ¿Cuál es su ángulo de inclinación?',
+   o:['4,6°','8,0°','85,4°'],
+   e:'tan θ = 8 ÷ 100 = 0,08, entonces θ ≈ 4,6°. El porcentaje no es lo mismo que los grados.' },
+ { q:'Un avión desciende con una inclinación de 3° y está a 300 m de altura. ¿Cuántos metros avanza en horizontal hasta llegar a la pista?',
+   o:['5 724 m','15,7 m','299,6 m'],
+   e:'d = h ÷ tan θ = 300 ÷ tan 3° ≈ 5 724 m. Multiplicar por la tangente daría 15,7 m, que no corresponde.' },
+ { q:'Desde 120 m de la base de una torre eólica, con los ojos a 1,7 m del suelo, se mide 28° de elevación hasta el buje. ¿A qué altura del suelo está el buje?',
+   o:['65,5 m','63,8 m','225,7 m'],
+   e:'Sobre los ojos: 120 · tan 28° ≈ 63,8 m. Al sumar la altura de los ojos: 63,8 + 1,7 ≈ 65,5 m.' },
+ { q:'Según la regla 4:1 para escaleras, ¿a qué distancia de la pared debe quedar el pie si el apoyo está a 8 m de altura?',
+   o:['2 m','4 m','32 m'],
+   e:'La regla 4:1 pide 1 m de separación por cada 4 m de altura: 8 ÷ 4 = 2 m. Eso da un ángulo cercano a 75,5° con el suelo.' },
+ { q:'Una resbaladera parte de 3,5 m de altura y forma 28° con el piso. ¿Cuál es su longitud?',
+   o:['7,46 m','6,58 m','1,64 m'],
+   e:'La resbaladera es la hipotenusa: c = h ÷ sen θ = 3,5 ÷ sen 28° ≈ 7,46 m.' },
+ { q:'El brazo de una grúa mide 14 m y se levanta 55° sobre la horizontal. ¿Cuál es su alcance horizontal?',
+   o:['8,03 m','11,47 m','24,41 m'],
+   e:'El alcance es el cateto adyacente: d = 14 · cos 55° ≈ 8,03 m. Con el seno se obtiene la altura (11,47 m).' },
+ { q:'Un mástil de 4,5 m tiene una cuerda tensora anclada a 3 m de su base. ¿Cuánto mide la cuerda?',
+   o:['5,41 m','7,5 m','3,35 m'],
+   e:'La cuerda es la hipotenusa: c = √(4,5² + 3²) = √29,25 ≈ 5,41 m. Sumar los catetos (7,5 m) es un error frecuente.' },
+ { q:'Una cabina sube a 5 m/s durante 3 minutos por un cable inclinado 21,7°. ¿Cuántos metros gana en altura?',
+   o:['332,8 m','900 m','836,2 m'],
+   e:'Primero la longitud del cable: c = 5 · 180 = 900 m. Luego la altura: h = 900 · sen 21,7° ≈ 332,8 m.' },
+ { q:'Desde la linterna de un faro se ve un barco con un ángulo de depresión de 7°. ¿Qué ángulo de elevación tiene la linterna vista desde el barco?',
+   o:['7°','83°','90°'],
+   e:'La horizontal del faro y el mar son paralelas, así que los ángulos alternos internos son iguales: depresión = elevación = 7°.' },
+ { q:'Una pendiente del 100 % corresponde a un ángulo de:',
+   o:['45°','90°','100°'],
+   e:'100 % significa h ÷ d = 1, es decir tan θ = 1, y eso ocurre a 45°.' }
+];
+var TOTAL_MS = 600000, NQ = 10, PT = 10 / NQ; /* 10 preguntas por intento, sorteadas del banco */
+</script>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var S = { order:[], ans:[], cur:0, deadline:0, timer:null, who:'', course:'', done:false, usedMs:0, attempt:0, hist:[] };
+  var KEY = 'eval-triangulos-v2';
+  function load(){
+    try { var d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d && Array.isArray(d.hist)){ S.hist = d.hist; if (d.who) $('nombre').value = d.who; if (d.course) $('curso').value = d.course; } } catch(e){}
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify({ hist:S.hist, who:S.who, course:S.course })); } catch(e){} }
+  function best(){ var m = null; S.hist.forEach(function(h){ if (h.score !== null && (m === null || h.score > m)) m = h.score; }); return m; }
+  function startInfo(){
+    var n = S.hist.length, b = best();
+    $('att-info').innerHTML = n === 0 ? 'Este será tu <b>intento 1</b>.' : 'Intentos realizados: <b>' + n + '</b>' + (b !== null ? ' · Mejor nota: <b>' + dec(b, 1) + ' / 10</b>' : '') + '. Este será tu <b>intento ' + (n + 1) + '</b>.';
+  }
+  function histTable(){
+    var b = best(), h = '<thead><tr><th>Intento</th><th>Nota</th><th>Correctas</th><th>Tiempo</th><th></th></tr></thead><tbody>';
+    S.hist.forEach(function(r){
+      var now = r.n === S.attempt;
+      h += '<tr' + (now ? ' class="now"' : '') + '><td>' + r.n + '</td><td>' + (r.score === null ? 'sin entregar' : dec(r.score, 1) + ' / 10') + '</td><td>' + (r.right === null ? '—' : r.right + ' de ' + NQ) + '</td><td>' + (r.ms === null ? '—' : mmss(r.ms)) + '</td><td>' + (now ? '<span class="pill">este intento</span> ' : '') + (r.score !== null && r.score === b && S.hist.length > 1 ? '<span class="pill">mejor</span>' : '') + '</td></tr>';
+    });
+    $('hist').innerHTML = h + '</tbody>';
+  }
+
+  function rnd(n){
+    try { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] % n; } catch(e){ return Math.floor(Math.random() * n); }
+  }
+  function shuffle(a){
+    for (var i = a.length - 1; i > 0; i--){ var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function dec(n, d){ return n.toFixed(d).replace('.', ','); }
+  function mmss(ms){ var s = Math.max(0, Math.ceil(ms / 1000)), m = Math.floor(s / 60); return (m < 10 ? '0' : '') + m + ':' + ((s % 60) < 10 ? '0' : '') + (s % 60); }
+  function show(id){ ['s-start','s-exam','s-result'].forEach(function(x){ $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
+  var LET = ['A','B','C'];
+
+  function fig(f){
+    var A = {x:30,y:108}, B = {x:190,y:108}, C = {x:190,y:26};
+    var th = Math.atan2(B.y - C.y, B.x - A.x), mx = (A.x + C.x) / 2, my = (A.y + C.y) / 2;
+    var lx = mx - 13 * Math.sin(th), ly = my - 13 * Math.cos(th);
+    var deg = -th * 180 / Math.PI;
+    var o = '<svg class="fig" viewBox="0 0 270 140" role="img" aria-label="Croquis del triángulo rectángulo de la pregunta" xmlns="http://www.w3.org/2000/svg">';
+    o += '<line class="leg" x1="'+A.x+'" y1="'+A.y+'" x2="'+B.x+'" y2="'+B.y+'"/><line class="leg" x1="'+B.x+'" y1="'+B.y+'" x2="'+C.x+'" y2="'+C.y+'"/>';
+    o += '<line class="hyp" x1="'+A.x+'" y1="'+A.y+'" x2="'+C.x+'" y2="'+C.y+'"/>';
+    o += '<path class="ra" d="M'+(B.x-11)+','+B.y+' L'+(B.x-11)+','+(B.y-11)+' L'+B.x+','+(B.y-11)+'"/>';
+    o += '<path class="arc" d="M'+(A.x+30)+','+A.y+' A30,30 0 0 0 '+(A.x+30*Math.cos(th))+','+(A.y-30*Math.sin(th))+'"/>';
+    if (f.ang) o += '<text class="'+(/\?/.test(f.ang)?'unk':'')+'" x="'+(A.x+36)+'" y="'+(A.y-6)+'">'+esc(f.ang)+'</text>';
+    o += '<text class="'+(f.vu?'unk':'')+'" x="'+(B.x+8)+'" y="'+((B.y + C.y) / 2 + 4)+'">'+esc(f.v)+'</text>';
+    o += '<text class="'+(f.hu?'unk':'')+'" x="'+((A.x + B.x) / 2)+'" y="'+(B.y + 18)+'" text-anchor="middle">'+esc(f.h)+'</text>';
+    if (f.c) o += '<text class="'+(f.cu?'unk':'')+'" x="'+lx+'" y="'+ly+'" text-anchor="middle" transform="rotate('+deg+' '+lx+' '+ly+')">'+esc(f.c)+'</text>';
+    return o + '</svg>';
+  }
+
+  function answered(){ return S.ans.filter(function(a){ return a !== null; }).length; }
+
+  function renderQ(){
+    var it = S.order[S.cur], Q = QUESTIONS[it.qi], sel = S.ans[S.cur];
+    var h = '<fieldset><legend><span class="n">'+(S.cur + 1)+'</span>'+esc(Q.q)+'</legend>';
+    if (Q.fig) h += fig(Q.fig);
+    h += '<div class="opts">';
+    it.opts.forEach(function(oi, pos){
+      h += '<label class="opt"><input type="radio" name="resp" value="'+pos+'"'+(sel === pos ? ' checked' : '')+'><span class="ltr" aria-hidden="true">'+LET[pos]+'</span><span class="t">'+esc(Q.o[oi])+'</span></label>';
+    });
+    h += '</div></fieldset>';
+    $('qcard').innerHTML = h;
+    $('qcard').querySelectorAll('input[name=resp]').forEach(function(r){
+      r.addEventListener('change', function(){ S.ans[S.cur] = +r.value; renderMap(); $('confirm').hidden = true; });
+    });
+    $('count').textContent = 'Intento ' + S.attempt + ' · Pregunta ' + (S.cur + 1) + ' de ' + NQ;
+    $('prog').style.width = (answered() / NQ * 100) + '%';
+    $('b-prev').disabled = S.cur === 0;
+    $('b-next').disabled = S.cur === NQ - 1;
+    renderMap();
+  }
+  function renderMap(){
+    var h = '';
+    for (var i = 0; i < NQ; i++){
+      var d = S.ans[i] !== null;
+      h += '<button type="button" class="cell '+(d ? 'done' : 'todo')+(i === S.cur ? ' cur' : '')+'" data-i="'+i+'" aria-label="Pregunta '+(i + 1)+(d ? ', respondida' : ', sin responder')+'"'+(i === S.cur ? ' aria-current="step"' : '')+'>'+(i + 1)+'</button>';
+    }
+    $('cells').innerHTML = h;
+    $('cells').querySelectorAll('.cell').forEach(function(b){ b.addEventListener('click', function(){ go(+b.dataset.i); }); });
+    $('prog').style.width = (answered() / NQ * 100) + '%';
+  }
+  function go(i){ S.cur = Math.max(0, Math.min(NQ - 1, i)); $('confirm').hidden = true; renderQ(); }
+
+  function tick(){
+    var left = S.deadline - Date.now();
+    $('timer').textContent = mmss(left);
+    $('timer').classList.toggle('low', left <= 120000);
+    if (left <= 60000 && left > 59000) $('status').textContent = 'Queda un minuto.';
+    if (left <= 0) finish(true);
+  }
+
+  function begin(){
+    S.order = shuffle(QUESTIONS.map(function(_, i){ return i; })).slice(0, NQ).map(function(qi){ return { qi:qi, opts:shuffle([0, 1, 2]) }; });
+    S.ans = S.order.map(function(){ return null; });
+    S.cur = 0; S.done = false; S.usedMs = 0;
+    S.attempt = S.hist.reduce(function(m, r){ return Math.max(m, r.n); }, 0) + 1;
+    S.hist.push({ n:S.attempt, score:null, right:null, ms:null, at:Date.now() }); save();
+    S.deadline = Date.now() + TOTAL_MS;
+    $('confirm').hidden = true; $('status').textContent = '';
+    show('s-exam'); renderQ(); tick();
+    clearInterval(S.timer); S.timer = setInterval(tick, 250);
+  }
+
+  function finish(timeUp){
+    if (S.done) return;
+    S.done = true; clearInterval(S.timer);
+    S.usedMs = Math.min(TOTAL_MS, TOTAL_MS - Math.max(0, S.deadline - Date.now()));
+    var right = 0;
+    S.order.forEach(function(it, k){ if (S.ans[k] !== null && it.opts[S.ans[k]] === 0) right++; });
+    var score = right * PT;
+    var rec = S.hist.filter(function(r){ return r.n === S.attempt; })[0];
+    if (rec){ rec.score = score; rec.right = right; rec.ms = S.usedMs; }
+    save(); histTable();
+    $('r-eyebrow').textContent = 'Resultado · intento ' + S.attempt;
+    $('who').textContent = S.who + (S.course ? ' · ' + S.course : '');
+    $('big').innerHTML = dec(score, 1) + '<small> / 10</small>';
+    var band = score >= 9 ? 'Domina los aprendizajes requeridos' : score >= 7 ? 'Alcanza los aprendizajes requeridos' : score > 4 ? 'Está próximo a alcanzar los aprendizajes requeridos' : 'No alcanza los aprendizajes requeridos';
+    $('band').textContent = band;
+    var blank = S.ans.length - answered();
+    $('meta').innerHTML = '<span>'+right+' de '+NQ+' correctas</span><span>'+(NQ - right - blank)+' incorrectas</span><span>'+blank+' sin responder</span><span>tiempo usado '+mmss(S.usedMs)+'</span>';
+    $('timeup').hidden = !timeUp;
+    var txt = 'Evaluación: Triángulos rectángulos en la vida real\nEstudiante: ' + S.who + (S.course ? ' (' + S.course + ')' : '') + '\nIntento: ' + S.attempt + '\nNota: ' + dec(score, 1) + ' / 10 (' + right + ' de ' + NQ + ' correctas)\nTiempo usado: ' + mmss(S.usedMs);
+    $('copytext').value = txt; $('copytext').hidden = true; $('copied').textContent = '';
+    var rv = '';
+    S.order.forEach(function(it, k){
+      var Q = QUESTIONS[it.qi], a = S.ans[k];
+      var ok = a !== null && it.opts[a] === 0;
+      rv += '<article class="rq"><h3><span class="n">'+(k + 1)+'</span>'+esc(Q.q)+' <span class="badge '+(ok ? 'ok' : a === null ? 'skip' : 'bad')+'">'+(ok ? 'Correcta' : a === null ? 'Sin responder' : 'Incorrecta')+'</span></h3>';
+      if (Q.fig) rv += fig(Q.fig);
+      it.opts.forEach(function(oi, pos){
+        var isRight = oi === 0, mine = a === pos;
+        if (!isRight && !mine) { rv += '<div class="ro"><span class="t">'+LET[pos]+'. '+esc(Q.o[oi])+'</span></div>'; return; }
+        rv += '<div class="ro '+(isRight ? 'ok' : 'bad')+'"><span class="t">'+LET[pos]+'. '+esc(Q.o[oi])+'</span><span class="tag">'+(isRight ? (mine ? 'Tu respuesta · correcta' : 'Correcta') : 'Tu respuesta')+'</span></div>';
+      });
+      rv += '<p class="why">'+esc(Q.e)+'</p></article>';
+    });
+    $('review').innerHTML = rv;
+    show('s-result');
+  }
+
+  $('f-start').addEventListener('submit', function(ev){
+    ev.preventDefault();
+    var n = $('nombre').value.trim();
+    var c = $('curso').value;
+    $('e-nombre').hidden = n.length >= 3; $('e-curso').hidden = !!c;
+    if (n.length < 3){ $('nombre').focus(); return; }
+    if (!c){ $('curso').focus(); return; }
+    S.who = n; S.course = c;
+    begin();
+  });
+  $('b-prev').addEventListener('click', function(){ go(S.cur - 1); });
+  $('b-next').addEventListener('click', function(){ go(S.cur + 1); });
+  $('b-finish').addEventListener('click', function(){
+    var blank = NQ - answered();
+    $('confirm-text').textContent = blank > 0 ? 'Te faltan ' + blank + ' pregunta' + (blank === 1 ? '' : 's') + ' por responder. Si entregas ahora, ' + (blank === 1 ? 'esa no suma' : 'esas no suman') + ' puntos.' : 'Respondiste las ' + NQ + ' preguntas. ¿Quieres entregar la evaluación?';
+    $('confirm').hidden = false; $('b-yes').focus();
+  });
+  $('b-yes').addEventListener('click', function(){ finish(false); });
+  $('b-no').addEventListener('click', function(){ $('confirm').hidden = true; });
+  $('b-again').addEventListener('click', function(){ startInfo(); show('s-start'); });
+  $('b-copy').addEventListener('click', function(){
+    var t = $('copytext').value;
+    function fallback(){ $('copytext').hidden = false; $('copytext').focus(); $('copytext').select(); $('copied').textContent = 'Selecciona y copia el texto de abajo.'; }
+    try {
+      navigator.clipboard.writeText(t).then(function(){ $('copied').textContent = 'Resultado copiado.'; }, fallback);
+    } catch(e){ fallback(); }
+  });
+  load(); startInfo();
+})();
+</script>
+
+</body></html>
