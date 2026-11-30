@@ -210,6 +210,7 @@ table.hist tr.now td{background:var(--acc-soft);font-weight:600}
     <p class="band" id="band"></p>
     <div class="meta" id="meta"></div>
   </div>
+  <p id="sent" class="lead" style="margin:0;font-size:14px;font-weight:600" role="status"></p>
   <div class="panel copy">
     <p>Copia el resultado y envíaselo a tu docente.</p>
     <div class="row"><button class="btn" type="button" id="b-copy">Copiar resultado</button><span id="copied" class="lead" style="margin:0;font-size:14px" role="status"></span></div>
@@ -230,6 +231,12 @@ table.hist tr.now td{background:var(--acc-soft);font-weight:600}
 </div>
 
 <script>
+/* ============================================================
+   PEGA AQUÍ LA URL DE TU APLICACIÓN WEB DE GOOGLE APPS SCRIPT
+   (termina en /exec). Déjala entre las comillas.
+   ============================================================ */
+var SCRIPT_URL = 'https://script.google.com/a/macros/docentes.educacion.edu.ec/s/AKfycbzb7C9eLQ3o2AivmTC81s2aP0eyD3OQxXK0Yg0qd9EJfqy0_FgaYQQ2gvCkefD7W3IqxQ/exec';
+
 /* Banco de preguntas. La primera opción de cada una es la correcta; el orden se mezcla en cada intento. */
 var QUESTIONS = [
  { q:'En un triángulo rectángulo, ¿qué es la hipotenusa?',
@@ -441,6 +448,29 @@ var TOTAL_MS = 600000, NQ = 10, PT = 10 / NQ; /* 10 preguntas por intento, sorte
     });
     $('review').innerHTML = rv;
     show('s-result');
+    sendResult(score, right, blank);
+  }
+
+  /* Envía el resultado a la hoja de Google Sheets del docente. */
+  function sendResult(score, right, blank){
+    var st = $('sent');
+    if (!SCRIPT_URL || SCRIPT_URL.indexOf('/exec') === -1){ st.textContent = ''; return; }
+    var det = S.order.map(function(it, k){
+      var a = S.ans[k], ok = a !== null && it.opts[a] === 0;
+      return 'P' + (k + 1) + ' (banco #' + (it.qi + 1) + '): ' + (ok ? 'Correcta' : a === null ? 'Sin responder' : 'Incorrecta');
+    }).join(' | ');
+    var data = {
+      nombre: S.who, curso: S.course, intento: S.attempt,
+      nota: Math.round(score * 10) / 10, correctas: right,
+      incorrectas: NQ - right - blank, sinResponder: blank,
+      tiempo: mmss(S.usedMs), detalle: det
+    };
+    st.style.color = ''; st.textContent = 'Enviando resultado al docente…';
+    try {
+      fetch(SCRIPT_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+        .then(function(){ st.style.color = 'green'; st.textContent = '✓ Resultado enviado al docente.'; },
+              function(){ st.style.color = '#b00020'; st.textContent = 'No se pudo enviar el resultado. Revisa tu internet, copia el resultado y envíaselo a tu docente.'; });
+    } catch(e){ st.textContent = 'No se pudo enviar el resultado. Copia el resultado y envíaselo a tu docente.'; }
   }
 
   $('f-start').addEventListener('submit', function(ev){
